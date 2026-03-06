@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js"
+import ApiError from "../utils/ApiError.js"
 
 async function getProfile(req, res, next){
   try {
@@ -40,12 +41,30 @@ async function getProfile(req, res, next){
 
 const deleteUser = async (req, res, next) => {
   try {
-    const { id } = req.params
+    const id = Number(req.params.id)
+    if (isNaN(id)) {
+      throw new ApiError("Invalid user id", 400)
+    }
+    console.log("->",req.user.userId);
+    // console.log("-------------->",iid ===);
+    
+    if (id === req.user.userId) {
+      throw new ApiError("Cannot delete yourself", 400)
+    }
+    const savedUser = await prisma.user.findUnique({
+      where: { id }
+    })
+    if (!savedUser) {
+      throw new ApiError("User not found", 404)
+    }
     await prisma.user.delete({
-      where: { id: Number(id) }
+      where: { id }
     })
 
-    res.json({ message: "User deleted successfully" })
+    res.status(200).json({
+      success: true,
+      message: "User deleted successfully"
+    })
 
   } catch (error) {
     next(error)
