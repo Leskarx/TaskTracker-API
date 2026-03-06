@@ -20,24 +20,24 @@ async function getProfile(req, res, next){
   }
 }
 
-// exports.getAllUsers = async (req, res, next) => {
-//   try {
+async function getAllUsers(req, res, next){
+  try {
 
-//     const users = await prisma.user.findMany({
-//       select: {
-//         id: true,
-//         email: true,
-//         role: true,
-//         createdAt: true
-//       }
-//     })
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        createdAt: true
+      }
+    })
 
-//     res.json(users)
+    res.json(users)
 
-//   } catch (error) {
-//     next(error)
-//   }
-// }
+  } catch (error) {
+    next(error)
+  }
+}
 
 const deleteUser = async (req, res, next) => {
   try {
@@ -72,5 +72,6 @@ const deleteUser = async (req, res, next) => {
 }
 export {
     deleteUser,
-    getProfile
+    getProfile,
+    getAllUsers
 }

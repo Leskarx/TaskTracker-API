@@ -15,7 +15,7 @@ app.get("/health",(req,res)=>{
 })
 
 app.use("/auth",authRouter); 
-app.use("/user",userRouter);
+app.use("/users",userRouter);
 
 
 app.use(errorMiddleware)
