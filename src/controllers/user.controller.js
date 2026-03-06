@@ -1,23 +1,23 @@
-import prisma from "../config/prisma"
+import prisma from "../config/prisma.js"
 
-// getProfile = async (req, res, next) => {
-//   try {
-//     const user = await prisma.user.findUnique({
-//       where: { id: req.user.userId },
-//       select: {
-//         id: true,
-//         email: true,
-//         role: true,
-//         createdAt: true
-//       }
-//     })
+async function getProfile(req, res, next){
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        createdAt: true
+      }
+    })
 
-//     res.json(user)
+   return  res.json(user)
 
-//   } catch (error) {
-//     next(error)
-//   }
-// }
+  } catch (error) {
+    next(error)
+  }
+}
 
 // exports.getAllUsers = async (req, res, next) => {
 //   try {
@@ -40,9 +40,7 @@ import prisma from "../config/prisma"
 
 const deleteUser = async (req, res, next) => {
   try {
-
     const { id } = req.params
-
     await prisma.user.delete({
       where: { id: Number(id) }
     })
@@ -52,4 +50,8 @@ const deleteUser = async (req, res, next) => {
   } catch (error) {
     next(error)
   }
+}
+export {
+    deleteUser,
+    getProfile
 }
