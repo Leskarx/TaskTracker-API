@@ -1,5 +1,7 @@
 import express from "express";
 import cors from "cors";
+import authRouter from "./routes/auth.routes.js"
+import errorMiddleware from "./middlewares/error.middlewares.js";
 
 const app = express();
 
@@ -12,7 +14,10 @@ app.get("/health",(req,res)=>{
     })
 })
 
+app.use("/auth",authRouter) 
 
+
+app.use(errorMiddleware)
 
 
 
