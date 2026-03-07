@@ -31,6 +31,8 @@ The system supports two roles:
 * Input validation using **Zod**
 * Secure password hashing using **bcrypt**
 * PostgreSQL database with **Prisma ORM**
+* Database migrations using **Prisma**
+* Admin seed script for testing
 * API testing using **Jest** and **Supertest**
 * Clean MVC project structure
 
@@ -55,7 +57,11 @@ The system supports two roles:
 task-tracker-api
 │
 ├── prisma
-│   └── schema.prisma
+│   ├── migrations
+│   │   └── (auto generated migration files)
+│   │
+│   ├── schema.prisma
+│   └── seed.js
 │
 ├── src
 │   ├── config
@@ -146,9 +152,29 @@ npx prisma generate
 
 ---
 
+# Create Admin User (Seed Script)
+
+Run the Prisma seed script to create a default admin account.
+
+```
+npx prisma db seed
+```
+
+Admin credentials:
+
+```
+Email: admin@test.com
+Password: admin123
+Role: ADMIN
+```
+
+This allows reviewers to test **admin-only routes** such as viewing all users or deleting users.
+
+---
+
 # Run the Server
 
-Start development server
+Start the development server
 
 ```
 npm run dev
@@ -164,7 +190,7 @@ http://localhost:5000
 
 # Authentication
 
-Protected routes require a JWT token.
+Protected routes require a valid JWT token.
 
 Example header:
 
@@ -176,7 +202,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 # Input Validation
 
-All incoming requests are validated using **Zod** schemas.
+All incoming requests are validated using **Zod schemas**.
 
 Validation is applied to:
 
@@ -379,12 +405,12 @@ Response
 
 # Testing
 
-Testing is implemented using
+Testing is implemented using:
 
 * **Jest**
 * **Supertest**
 
-The test suite verifies
+The test suite verifies:
 
 * Authentication functionality
 * Task API endpoints
