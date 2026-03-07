@@ -3,12 +3,12 @@ import ApiError from "../utils/ApiError.js";
 async function createTask(req,res,next) {
     try {
         const {title, description}=req.body
-        if(!title){
-            throw new ApiError("Title is required",400)
-        }
+        if (!title || typeof title !== "string" || title.trim() === "") {
+            throw new ApiError("Title is required", 400)
+          }
         const task = await prisma.task.create({
             data: {
-              title,
+                title: title.trim(),
               description,
               userId: req.user.userId
             }
@@ -31,14 +31,24 @@ async function getTasks(req,res,next) {
         let tasks;
         if (req.user.role === "ADMIN") {
             tasks = await prisma.task.findMany({
-              include: { user: true }
+                include: {
+                    user: {
+                      select: {
+                        id: true,
+                        email: true
+                      }
+                    }
+                  }
             })     
           } else {     
             tasks = await prisma.task.findMany({
               where: { userId: req.user.userId }
             })      
           }
-          return res.status(200).json(tasks)
+          return res.status(200).json({
+            message: "Tasks fetched successfully",
+            tasks
+          })
    } catch (error) {
         next(error)       
     }
@@ -47,6 +57,9 @@ async function getTasks(req,res,next) {
 async function updateTask(req, res, next){
     try {
       const { id } = req.params
+      if (!id || isNaN(Number(id))) {
+        throw new ApiError("Invalid task id", 400)
+      }
       const { title, description, status } = req.body
       const task = await prisma.task.updateMany({
         where: {
@@ -76,7 +89,7 @@ async function updateTask(req, res, next){
     try {
       const { id } = req.params
       if (!id || isNaN(Number(id))) {
-        throw new ApiError("Invalid id", 404)
+        throw new ApiError("Invalid id", 400)
       }
       const deleted = await prisma.task.deleteMany({
         where: {

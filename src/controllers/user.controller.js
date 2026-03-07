@@ -12,8 +12,14 @@ async function getProfile(req, res, next){
         createdAt: true
       }
     })
+    if (!user) {
+      throw new ApiError("User not found", 404)
+    }
 
-   return  res.json(user)
+    return res.status(200).json({
+      message: "Profile fetched successfully",
+      user
+    })
 
   } catch (error) {
     next(error)
@@ -32,7 +38,10 @@ async function getAllUsers(req, res, next){
       }
     })
 
-    res.json(users)
+    res.status(200).json({
+      message: "Users fetched successfully",
+      users
+    })
 
   } catch (error) {
     next(error)
@@ -45,11 +54,10 @@ const deleteUser = async (req, res, next) => {
     if (isNaN(id)) {
       throw new ApiError("Invalid user id", 400)
     }
-    console.log("->",req.user.userId);
-    // console.log("-------------->",iid ===);
+ 
     
     if (id === req.user.userId) {
-      throw new ApiError("Cannot delete yourself", 400)
+      throw new ApiError("Cannot delete yourself", 403)
     }
     const savedUser = await prisma.user.findUnique({
       where: { id }

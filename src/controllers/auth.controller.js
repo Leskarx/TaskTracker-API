@@ -48,6 +48,9 @@ async function registerUser(req,res,next){
 
 async function loginUser(req,res,next) {
     try {
+      if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not defined");
+      }
         const {email,password} =req.body;
          if(!email || !password){
            const error=new ApiError("email and password both are required",400)
