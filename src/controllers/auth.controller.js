@@ -1,12 +1,19 @@
 import prisma from "../config/prisma.js"
 import ApiError from "../utils/ApiError.js";
+import { registerSchema, loginSchema } from "../validators/auth.validator.js"
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 async function registerUser(req,res,next){
    
        try {
-         const {email,password} =req.body;
+        console.log(req.body);
+        
+        const parsed = registerSchema.safeParse(req.body)
+        if (!parsed.success) {
+          throw new ApiError(parsed.error.issues[0].message, 400)
+        }
+        const { email, password } = parsed.data
          if(!email || !password){
            const error=new ApiError("email and password both are required",400)
         //    error.status = 400
@@ -51,13 +58,13 @@ async function loginUser(req,res,next) {
       if (!process.env.JWT_SECRET) {
         throw new Error("JWT_SECRET is not defined");
       }
-        const {email,password} =req.body;
-         if(!email || !password){
-           const error=new ApiError("email and password both are required",400)
-        //    error.status = 400
-          throw error
-       
-         }
+      const parsed = loginSchema.safeParse(req.body)
+
+if (!parsed.success) {
+  throw new ApiError(parsed.error.issues[0].message, 400)
+}
+
+const { email, password } = parsed.data
          const savedUser=await prisma.user.findUnique(
             {where:{email}}
          )

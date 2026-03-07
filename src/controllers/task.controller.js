@@ -1,11 +1,14 @@
 import prisma from "../config/prisma.js";
 import ApiError from "../utils/ApiError.js";
+import { createTaskSchema,updateTaskSchema } from "../validators/task.validator.js"
 async function createTask(req,res,next) {
     try {
-        const {title, description}=req.body
-        if (!title || typeof title !== "string" || title.trim() === "") {
-            throw new ApiError("Title is required", 400)
-          }
+      const parsed = createTaskSchema.safeParse(req.body)
+if (!parsed.success) {
+  throw new ApiError(parsed.error.issues[0].message, 400)
+}
+
+const { title, description } = parsed.data
         const task = await prisma.task.create({
             data: {
                 title: title.trim(),
@@ -60,16 +63,20 @@ async function updateTask(req, res, next){
       if (!id || isNaN(Number(id))) {
         throw new ApiError("Invalid task id", 400)
       }
-      const { title, description, status } = req.body
+      const parsed = updateTaskSchema.safeParse(req.body)
+       if (!parsed.success) {
+         throw new ApiError(parsed.error.issues[0].message, 400)
+      }   
+const { title, description, status } = parsed.data
       const task = await prisma.task.updateMany({
         where: {
           id: Number(id),
           ...(req.user.role !== "ADMIN" && { userId: req.user.userId })
         },
         data: {
-          title,
-          description,
-          status
+          ...(title && { title }),
+          ...(description && { description }),
+          ...(status && { status })
         }
       })
   
