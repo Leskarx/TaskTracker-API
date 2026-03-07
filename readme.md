@@ -74,8 +74,8 @@ task-tracker-api
 Clone the repository:
 
 ```
-git clone <repository-url>
-cd task-tracker-api
+git clone https://github.com/Leskarx/TaskTracker-API.git
+cd TaskTracker-API
 ```
 
 Install dependencies:
