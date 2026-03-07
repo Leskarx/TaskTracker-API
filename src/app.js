@@ -3,6 +3,7 @@ import cors from "cors";
 import authRouter from "./routes/auth.routes.js"
 import errorMiddleware from "./middlewares/error.middlewares.js";
 import userRouter from "./routes/user.routes.js"
+import taskRouter from "./routes/task.routes.js"
 const app = express();
 
 app.use(cors());

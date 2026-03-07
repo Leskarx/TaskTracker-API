@@ -12,4 +12,4 @@ router.get("/", authMiddleware, getTasks)
 router.put("/:id", authMiddleware, updateTask)
 router.delete("/:id", authMiddleware, deleteTask)
 
-module.exports = router
+export default router;

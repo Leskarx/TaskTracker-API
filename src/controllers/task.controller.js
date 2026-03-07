@@ -1,5 +1,5 @@
-import prisma from "../config/prisma";
-import ApiError from "../utils/ApiError";
+import prisma from "../config/prisma.js";
+import ApiError from "../utils/ApiError.js";
 async function createTask(req,res,next) {
     try {
         const {title, description}=req.body
